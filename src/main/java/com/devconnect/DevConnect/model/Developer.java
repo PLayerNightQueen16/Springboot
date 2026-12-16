@@ -3,109 +3,89 @@ package com.devconnect.DevConnect.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
-//public class DeveloperId implements Serializable {
-//    private String id;
-//    private String phoneNumber;
-//}
-
 @Entity
-@Table(name = "developers"
-)
+@Table(name = "developers")
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name",
-            nullable = false,
-            length = 100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "phoneNumber",
-            nullable = false,
-            unique = true,
-            length = 255)
+    @Column(name = "phone_number", nullable = false, unique = true, length = 255)
     private String phoneNumber;
 
-    @Column(name = "email",
-            nullable = false,
-            unique = true,
-            length = 255)
+    @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(name = "bio",
-            nullable = false,
-            length = 1000)
+    @Column(name = "bio", nullable = false, columnDefinition = "TEXT")
     private String bio;
 
     @Column(name = "city")
     private String city;
 
-
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
-            name = "developer_skills",  // Join Table Name
-            joinColumns = @JoinColumn(name = "developer_id"),   // FK pointing to this(Developer) entity
-            inverseJoinColumns = @JoinColumn(name = "skill_id") // FK pointing to the inverse entity (Skill)
+            name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id", referencedColumnName = "id")
     )
     private List<Skill> skills = new ArrayList<>();
 
-    @Column(name ="linkedin_url")
+    @Column(name = "linked_in_url")
     private String linkedInURL;
 
-    @Column(name ="github_url")
+    @Column(name = "github_in_url")
     private String githubInURL;
 
-    @Column(name ="years_of_experience")
+    @Column(name = "years_of_experience")
     private Double yearsOfExperience;
 
-    @Column(name="created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name="updated_at")
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(
-            mappedBy = "projectOwner",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL
-    )
+    @OneToMany(mappedBy = "projectOwner", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Project> ownedProjects = new ArrayList<>();
 
-    @OneToMany(
-            mappedBy = "developer",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY
-    )
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<ProjectMember> joinedProjects = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
     }
 
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-
     // Empty Constructor (No - arg constructor) --> Required by JPA
-    public Developer() {}
+    public Developer() {
+    }
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.skills = new ArrayList<>();
+        this.createdAt = LocalDateTime.now();
     }
 
     // ─── Getters and Setters ─────────────────────────────────────
@@ -145,24 +125,24 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        }
+        this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
     }
 
     public void addSkill(Skill skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
         }
-        this.skills.add(skill);
+        if (skill != null) {
+            this.skills.add(skill);
+        }
     }
 
     public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        if (skills != null) {
             this.skills.addAll(skills);
         }
     }
@@ -195,6 +175,10 @@ public class Developer {
         return createdAt;
     }
 
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public String getCity() {
         return city;
     }
@@ -224,7 +208,7 @@ public class Developer {
     }
 
     public void setOwnedProjects(List<Project> ownedProjects) {
-        this.ownedProjects = ownedProjects;
+        this.ownedProjects = ownedProjects != null ? new ArrayList<>(ownedProjects) : new ArrayList<>();
     }
 
     public List<ProjectMember> getJoinedProjects() {
@@ -232,6 +216,6 @@ public class Developer {
     }
 
     public void setJoinedProjects(List<ProjectMember> joinedProjects) {
-        this.joinedProjects = joinedProjects;
+        this.joinedProjects = joinedProjects != null ? new ArrayList<>(joinedProjects) : new ArrayList<>();
     }
 }

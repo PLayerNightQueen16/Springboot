@@ -2,6 +2,9 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CreateDeveloperRequest {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -10,7 +13,7 @@ public class CreateDeveloperRequest {
 
     @NotBlank(message = "Email is required and must not be blank")
     @Email(message = "Email must be a valid email address")
-    @Size(max=100, message = "Email must not exceed 100 characters")
+    @Size(max = 100, message = "Email must not exceed 100 characters")
     private String email;
 
     @NotBlank(message = "Phone Number is required and must not be blank")
@@ -24,10 +27,13 @@ public class CreateDeveloperRequest {
     @Size(max = 2000, message = "Bio must not exceed 2000 characters")
     private String bio;
 
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
     @NotNull(message = "Years of experience is required")
-    @PositiveOrZero(message = "Years of experience cannot be negative")
-    @Max(value = 60, message = "Years of experience cannot exceed 60")
-    private Integer yearsOfExperience;
+    @DecimalMin(value = "0.0", message = "Years of experience cannot be negative")
+    @DecimalMax(value = "60.0", message = "Years of experience cannot exceed 60")
+    private Double yearsOfExperience;
 
     @Size(max = 255, message = "Github URL must not exceed 255 characters")
     private String githubUrl;
@@ -35,28 +41,28 @@ public class CreateDeveloperRequest {
     @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
     private String linkedInUrl;
 
-    // Constructors
+    private List<SkillDto> skills = new ArrayList<>();
 
-    public CreateDeveloperRequest() {}
+    public CreateDeveloperRequest() {
+    }
 
     public CreateDeveloperRequest(
             String name,
             String email,
+            String phoneNumber,
             String bio,
-            Integer yearsOfExperience,
+            Double yearsOfExperience,
             String githubUrl,
-            String linkedinUrl
+            String linkedInUrl
     ) {
         this.name = name;
         this.email = email;
+        this.phoneNumber = phoneNumber;
         this.bio = bio;
         this.yearsOfExperience = yearsOfExperience;
         this.githubUrl = githubUrl;
-        this.linkedInUrl = linkedinUrl;
+        this.linkedInUrl = linkedInUrl;
     }
-
-    // Getter and Setter Methods
-
 
     public String getName() {
         return name;
@@ -66,13 +72,20 @@ public class CreateDeveloperRequest {
         this.name = name;
     }
 
-
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public String getBio() {
@@ -83,11 +96,19 @@ public class CreateDeveloperRequest {
         this.bio = bio;
     }
 
-    public Integer getYearsOfExperience() {
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
 
-    public void setYearsOfExperience(Integer yearsOfExperience) {
+    public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
     }
 
@@ -107,11 +128,11 @@ public class CreateDeveloperRequest {
         this.linkedInUrl = linkedInUrl;
     }
 
-    public String getPhoneNumber() {
-        return phoneNumber;
+    public List<SkillDto> getSkills() {
+        return skills;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+    public void setSkills(List<SkillDto> skills) {
+        this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
     }
 }
