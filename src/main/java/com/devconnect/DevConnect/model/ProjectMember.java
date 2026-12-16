@@ -7,9 +7,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "project_members",
-        uniqueConstraints = @UniqueConstraint(
-                columnNames = {"developer_id", "project_id"}
-        )
+        uniqueConstraints = @UniqueConstraint(columnNames = {"developer_id", "project_id"})
 )
 public class ProjectMember {
 
@@ -17,28 +15,39 @@ public class ProjectMember {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "developer_id", nullable = false)
-    private Developer developer;
-
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "developer_id", nullable = false)
+    private Developer developer;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
-    private ProjectMemberRole role;
+    private ProjectMemberRole role = ProjectMemberRole.MEMBER;
 
     @Column(name = "joined_at", nullable = false, updatable = false)
     private LocalDateTime joinedAt;
 
-    @PrePersist
-    protected void onCreate() {
-        this.joinedAt = LocalDateTime.now();
+    public ProjectMember() {
     }
 
+    public ProjectMember(Project project, Developer developer, ProjectMemberRole role) {
+        this.project = project;
+        this.developer = developer;
+        this.role = role != null ? role : ProjectMemberRole.MEMBER;
+    }
 
-    public ProjectMember() {}
+    @PrePersist
+    protected void onCreate() {
+        if (this.joinedAt == null) {
+            this.joinedAt = LocalDateTime.now();
+        }
+        if (this.role == null) {
+            this.role = ProjectMemberRole.MEMBER;
+        }
+    }
 
     public Long getId() {
         return id;
@@ -48,20 +57,20 @@ public class ProjectMember {
         this.id = id;
     }
 
-    public Developer getDeveloper() {
-        return developer;
-    }
-
-    public void setDeveloper(Developer developer) {
-        this.developer = developer;
-    }
-
     public Project getProject() {
         return project;
     }
 
     public void setProject(Project project) {
         this.project = project;
+    }
+
+    public Developer getDeveloper() {
+        return developer;
+    }
+
+    public void setDeveloper(Developer developer) {
+        this.developer = developer;
     }
 
     public ProjectMemberRole getRole() {
@@ -74,5 +83,9 @@ public class ProjectMember {
 
     public LocalDateTime getJoinedAt() {
         return joinedAt;
+    }
+
+    public void setJoinedAt(LocalDateTime joinedAt) {
+        this.joinedAt = joinedAt;
     }
 }
