@@ -1,6 +1,8 @@
 package com.devconnect.DevConnect;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
+import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -8,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -30,6 +34,9 @@ class DevConnectApplicationTests {
 
 	@Autowired
 	private Validator validator;
+
+	@Autowired
+	private DeveloperRepository developerRepository;
 
 	@Test
 	void contextLoads() {
@@ -134,10 +141,19 @@ class DevConnectApplicationTests {
 		mockMvc.perform(get("/api/v1/developers/{id}", 999999L))
 				.andExpect(status().isNotFound());
 
-		// Skill search (matching & nonmatching)
+		// Skill search (matching & nonmatching) + paginated repository query check
 		mockMvc.perform(get("/api/v1/developers/search").param("skill", "postgresql"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[*].email", hasItems("alice.test@devconnect.local", "bob.test@devconnect.local")));
+
+		Page<Developer> pagedSkillResult = developerRepository.getDeveloperBySkill("postgresql", PageRequest.of(0, 10));
+		assertThat(pagedSkillResult.getTotalElements()).isGreaterThanOrEqualTo(2);
+
+		// Invalid sort property returns 400 instead of 500
+		mockMvc.perform(get("/api/v1/developers").param("sort", "nonexistentField"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.errors").doesNotExist());
 
 		mockMvc.perform(get("/api/v1/developers/search").param("skill", "COBOL"))
 				.andExpect(status().isOk())

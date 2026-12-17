@@ -28,6 +28,7 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
 
+    //For pagination
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     Page<Developer> getDeveloperBySkill(@Param("skill") String skill, Pageable pageable);
 }
