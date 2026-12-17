@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service.impl;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequest;
@@ -9,6 +10,10 @@ import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +22,10 @@ import java.util.List;
 @Service
 @Transactional
 public class DeveloperServiceImpl implements DeveloperService {
+
+    private static final int MAX_PAGE_SIZE = 100;
+    private static final int DEFAULT_PAGE_SIZE = 20;
+    private static final String DEFAULT_SORT_FIELD = "name";
 
     private final DeveloperRepository developerRepository;
     private final SkillHelper skillHelper;
@@ -28,10 +37,17 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DeveloperResponse> getAllDevelopers() {
-        return developerRepository.findAll().stream()
-                .map(DeveloperResponse::fromEntity)
-                .toList();
+    public PageResponseDTO<DeveloperResponse> getAllDevelopers(int page, int size, String sort, String order) {
+        int clampedSize = size > MAX_PAGE_SIZE ? MAX_PAGE_SIZE : (size < 1 ? DEFAULT_PAGE_SIZE : size);
+        int safePage = Math.max(page, 0);
+        String sortField = (sort == null || sort.isBlank()) ? DEFAULT_SORT_FIELD : sort.trim();
+        Sort.Direction direction = "desc".equalsIgnoreCase(order) ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(safePage, clampedSize, Sort.by(direction, sortField));
+        Page<DeveloperResponse> developerPage = developerRepository.findAll(pageable)
+                .map(DeveloperResponse::fromEntity);
+
+        return PageResponseDTO.of(developerPage);
     }
 
     @Override

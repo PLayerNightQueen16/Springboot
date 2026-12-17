@@ -46,10 +46,20 @@
           }
         },
         {
-          "name": "List All Developers",
+          "name": "List All Developers (Paginated)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/developers"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers?page=0&size=20&sort=name&order=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "developers"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "name" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
           }
         },
         {

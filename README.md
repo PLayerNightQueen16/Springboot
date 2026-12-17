@@ -41,7 +41,7 @@ Backend REST API for **DevConnect** built with Spring Boot `4.1.2`, Spring Data 
 | Method | Path | Request DTO | Response DTO | Status Codes |
 |---|---|---|---|---|
 | `POST` | `/api/v1/developers` | `CreateDeveloperRequest` | `DeveloperResponse` | `201 Created`, `400 Bad Request`, `409 Conflict` |
-| `GET` | `/api/v1/developers` | — | `List<DeveloperResponse>` | `200 OK` |
+| `GET` | `/api/v1/developers` | — | `PageResponseDTO<DeveloperResponse>` (`page`, `size`, `sort`, `order`) | `200 OK` |
 | `GET` | `/api/v1/developers/{id}` | — | `DeveloperResponse` | `200 OK`, `404 Not Found` |
 | `GET` | `/api/v1/developers/search?skill=...` | — | `List<DeveloperResponse>` | `200 OK` |
 | `PUT` | `/api/v1/developers/{id}` | `ReplaceDeveloperRequest` | `DeveloperResponse` | `200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict` |
@@ -79,6 +79,9 @@ Backend REST API for **DevConnect** built with Spring Boot `4.1.2`, Spring Data 
   - **PATCH & Null Semantics**: Because standard DTO fields default to `null` when omitted in JSON, both **omitted fields** and **explicit `null` values** leave the corresponding persisted field unchanged. Providing a non-null `skills` array replaces the developer's skill associations.
 - **`DeveloperResponse`**:
   - `id`, `name`, `email`, `phoneNumber`, `bio`, `city`, `skills` (`List<SkillDto>`), `githubUrl`, `linkedInUrl`, `yearsOfExperience`, `createdAt`, `updatedAt`.
+- **`PageResponseDTO<T>`** & **`ErrorResponseDTO`**:
+  - Paginated responses wrap `content`, `page`, `size`, `totalElements`, `first`, `last`.
+  - Global error responses handled by `GlobalExceptionHandler` return `status`, `statusErrorMessage`, `message`, `path`, `timestamp`, and optional `errors` map (`400`, `403`, `404`, `409`, `500`).
 
 ### Project DTOs
 - **`CreateProjectRequest` / `ReplaceProjectRequest`**:

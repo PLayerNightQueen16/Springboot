@@ -99,16 +99,32 @@ class DevConnectApplicationTests {
 						.content(createBody2))
 				.andExpect(status().isCreated());
 
-		// Duplicate email/phone conflict -> 409
+		// Duplicate email/phone conflict -> 409 with ErrorResponseDTO
 		mockMvc.perform(post("/api/v1/developers")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(createBody1))
-				.andExpect(status().isConflict());
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.status").value(409));
 
-		// List all
-		mockMvc.perform(get("/api/v1/developers"))
+		// Validation failure -> 400 with ErrorResponseDTO field errors
+		mockMvc.perform(post("/api/v1/developers")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"name\":\"A\",\"email\":\"bad\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.errors.email").exists());
+
+		// List all (paginated PageResponseDTO)
+		mockMvc.perform(get("/api/v1/developers")
+						.param("page", "0")
+						.param("size", "20")
+						.param("sort", "name")
+						.param("order", "asc"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem((int) aliceId)));
+				.andExpect(jsonPath("$.content[*].id", hasItem((int) aliceId)))
+				.andExpect(jsonPath("$.page").value(0))
+				.andExpect(jsonPath("$.size").value(20))
+				.andExpect(jsonPath("$.totalElements").isNumber());
 
 		// Get by ID & unknown ID -> 404
 		mockMvc.perform(get("/api/v1/developers/{id}", aliceId))

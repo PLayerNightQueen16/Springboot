@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequest;
@@ -23,8 +24,13 @@ public class DeveloperController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DeveloperResponse>> getAllDevelopers() {
-        return ResponseEntity.ok(developerService.getAllDevelopers());
+    public ResponseEntity<PageResponseDTO<DeveloperResponse>> getAllDevelopers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String order
+    ) {
+        return ResponseEntity.ok(developerService.getAllDevelopers(page, size, sort, order));
     }
 
     @GetMapping("/{id}")
