@@ -1,19 +1,20 @@
 package com.devconnect.DevConnect.service.impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -25,18 +26,19 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public List<Developer> getAllDevelopers() {
-        return developerRepository.findAll();
+    public Page<DeveloperResponseDTO> getAllDevelopers() {
+        Pageable paegable = PageRequest.of(0, 20);
+         Page<Developer> developerPage = developerRepository.findAll(paegable);
     }
 
     @Override
-    public Optional<DeveloperResponse> getDeveloperById(Long id) {
+    public Optional<DeveloperResponseDTO> getDeveloperById(Long id) {
         Optional<Developer> developer = developerRepository.findById(id);
 
         // Create DeveloperResponseDTO from Developer Entity.
-        DeveloperResponse developerResponse = new DeveloperResponse();
+        DeveloperResponseDTO developerResponseDTO = new DeveloperResponseDTO();
 
-        return Optional.of(developerResponse);
+        return Optional.of(developerResponseDTO);
     }
 
     @Override
@@ -45,7 +47,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(CreateDeveloperRequest request) {
+    public DeveloperResponseDTO createDeveloper(CreateDeveloperRequest request) {
 
         if(developerRepository.findByEmailORPhoneNumber(
                 request.getEmail(), request.getPhoneNumber()).isPresent()) {
@@ -58,18 +60,32 @@ public class DeveloperServiceImpl implements DeveloperService {
         developer.setBio(request.getBio());
         // Set the remaining values
 
-        return developerRepository.save(developer);
+        developerRepository.save(developer);
+
+        return new DeveloperResponseDTO();
     }
 
     @Override
-    public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerStore.containsKey(id)) {
-            return null;
-        }
-        developerStore.remove(id);
-        developerStore.put(id, developer);
+    public DeveloperResponseDTO replaceDeveloper(
+            Long id, UpdateDeveloperRequestDTO request) {
 
-        return developer;
+        boolean isPresent = developerRepository.existsById(id);
+        if(!isPresent) {
+            throw new ResourceNotFoundException("Developer", "id", id);
+        }
+
+        Developer developer = new Developer();
+        developer.setId(id);
+        developer.setName(request.getName());
+        developer.setEmail(request.getEmail());
+        developer.setPhoneNumber(request.getPhoneNumber());
+        developer.setBio(request.getBio());
+        developer.setYearsOfExperience(request.getYearsOfExperience());
+//        developer.addSkills(request.getSkills());
+
+        Developer updatedDeveloper = developerRepository.save(developer);
+
+        return new DeveloperResponseDTO();
     }
 
     @Override

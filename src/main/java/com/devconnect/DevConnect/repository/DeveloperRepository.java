@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.repository;
 
 import com.devconnect.DevConnect.model.Developer;
+import org.hibernate.query.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -28,6 +29,9 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
     // ─── Derived Query Methods ────────────────────────────────────
     // Spring reads the method NAME and generates SQL automatically.
     // This is called "Query Method Derivation".
+
+    // Basic paginated findAll — Spring provides this automatically via JpaRepository
+    // Page<Developer> findAll(Pageable pageable); // inherited, no need to declare
 
     /**
      * Derived query : SELECT * FROM developers WHERE email = ?

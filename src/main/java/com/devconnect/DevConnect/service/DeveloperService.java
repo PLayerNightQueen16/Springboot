@@ -1,7 +1,8 @@
 package com.devconnect.DevConnect.service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface DeveloperService {
     /*
     Retrieves a developer profile by ID
      */
-    Optional<DeveloperResponse> getDeveloperById(Long id);
+    Optional<DeveloperResponseDTO> getDeveloperById(Long id);
 
     /*
     Search developers by skill(Case-Sensitive)
@@ -28,12 +29,13 @@ public interface DeveloperService {
     /*
     Create a new Developer Profile
      */
-    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
+    DeveloperResponseDTO createDeveloper(CreateDeveloperRequest createDeveloperRequest);
 
     /*
     Update the complete Developer Profile
      */
-    Developer replaceDeveloper(Long id, Developer developer);
+    public DeveloperResponseDTO replaceDeveloper(Long id
+            , UpdateDeveloperRequestDTO request);
 
     /*
     Partially update a developer profile
