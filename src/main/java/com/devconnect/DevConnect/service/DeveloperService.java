@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
@@ -14,7 +15,7 @@ public interface DeveloperService {
     /*
     Retrieves all the developer profiles
      */
-    List<Developer> getAllDevelopers();
+    PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(int page,int  size,String sort,String order);
 
     /*
     Retrieves a developer profile by ID

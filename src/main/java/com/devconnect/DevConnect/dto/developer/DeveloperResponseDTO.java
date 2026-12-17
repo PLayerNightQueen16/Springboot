@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.dto.developer;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.model.Skill;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,7 +35,7 @@ public class DeveloperResponseDTO {
         if (developer.getSkills() != null) {
             dto.skills = developer.getSkills()
                     .stream()
-                    .map(skill -> skill.getName())
+                    .map(Skill::getName)
                     .sorted()
                     .collect(Collectors.toList());
         } else {

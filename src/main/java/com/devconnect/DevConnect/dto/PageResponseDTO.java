@@ -26,7 +26,15 @@ public class PageResponseDTO<T> {
 
     public PageResponseDTO() {}
 
-    public static PageResponseDTO<T> of(Page<T> pageData) {
+    public static <T> PageResponseDTO<T> of(Page<T> pageData) {
+        PageResponseDTO<T> response = new PageResponseDTO<>();
+        response.content = pageData.getContent();
+        response.page = pageData.getNumber();
+        response.size = pageData.getSize();
+        response.totalElements = pageData.getTotalElements();
+        response.first = pageData.isFirst();
+        response.last = pageData.isLast();
+        return response;
 
     }
 }
