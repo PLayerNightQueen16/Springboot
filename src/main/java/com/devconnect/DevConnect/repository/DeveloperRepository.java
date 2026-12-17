@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -24,4 +27,7 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
+
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
+    Page<Developer> getDeveloperBySkill(@Param("skill") String skill, Pageable pageable);
 }
