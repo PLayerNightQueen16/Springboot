@@ -165,6 +165,15 @@ class DevConnectApplicationTests {
 				.andExpect(jsonPath("$.status").value(400))
 				.andExpect(jsonPath("$.errors").doesNotExist());
 
+		// Unknown route -> 404, unsupported HTTP method -> 405
+		mockMvc.perform(get("/api/v1/does-not-exist"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404));
+
+		mockMvc.perform(delete("/api/v1/developers/{id}", aliceId))
+				.andExpect(status().isMethodNotAllowed())
+				.andExpect(jsonPath("$.status").value(405));
+
 		mockMvc.perform(get("/api/v1/developers/search").param("skill", "COBOL"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content", hasSize(0)));
@@ -250,6 +259,8 @@ class DevConnectApplicationTests {
 				.andExpect(jsonPath("$.projectOwner.id").value(ownerId))
 				.andExpect(jsonPath("$.projectOwner.name").value("Owner Dev"))
 				.andExpect(jsonPath("$.members", hasSize(1)))
+				.andExpect(jsonPath("$.members[0].id").isNumber())
+				.andExpect(jsonPath("$.members[0].joinedAt").isNotEmpty())
 				.andExpect(jsonPath("$.members[0].developerId").value(memberId))
 				.andExpect(jsonPath("$.techStack[*].name", containsInAnyOrder("Spring Boot", "PostgreSQL")))
 				.andReturn();

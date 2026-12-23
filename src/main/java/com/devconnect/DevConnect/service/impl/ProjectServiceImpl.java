@@ -100,7 +100,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         Project saved = projectRepository.save(project);
         syncProjectMembers(saved, request.getMemberIds());
-        saved = projectRepository.save(saved);
+        saved = projectRepository.saveAndFlush(saved);
 
         return ProjectResponse.fromEntity(saved);
     }
@@ -125,7 +125,7 @@ public class ProjectServiceImpl implements ProjectService {
         existing.setTechStack(skillHelper.resolveSkillDtos(request.getTechStack()));
 
         syncProjectMembers(existing, request.getMemberIds());
-        Project saved = projectRepository.save(existing);
+        Project saved = projectRepository.saveAndFlush(existing);
 
         return ProjectResponse.fromEntity(saved);
     }
@@ -172,7 +172,7 @@ public class ProjectServiceImpl implements ProjectService {
             syncProjectMembers(existing, request.getMemberIds());
         }
 
-        Project saved = projectRepository.save(existing);
+        Project saved = projectRepository.saveAndFlush(existing);
         return ProjectResponse.fromEntity(saved);
     }
 
