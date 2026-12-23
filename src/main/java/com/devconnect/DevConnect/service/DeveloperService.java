@@ -25,7 +25,10 @@ public interface DeveloperService {
     /*
     Search developers by skill(Case-Sensitive)
      */
-    List<Developer> getDeveloperBySkill(String skill);
+    PageResponseDTO<DeveloperResponseDTO> getDeveloperBySkill(String skill,int page,
+                                                              int size,
+                                                              String sort,
+                                                              String order);
 
     /*
     Create a new Developer Profile

@@ -53,13 +53,18 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public List<Developer> getDevelopersBySkill(
+    public ResponseEntity<PageResponseDTO<DeveloperResponseDTO>> getDevelopersBySkill(
             @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int cpunt
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String order
     ) {
 
-        return ResponseEntity.ok().body(developerService.getDeveloperBySkill(skill)).getBody();
+        PageResponseDTO<DeveloperResponseDTO> response =
+                developerService.getDeveloperBySkill(skill, page, size, sort, order);
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping

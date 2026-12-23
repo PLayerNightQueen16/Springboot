@@ -1,5 +1,8 @@
 package com.devconnect.DevConnect.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -10,6 +13,9 @@ import java.util.List;
  *
  * @param <T> The type of content in each page (e.g., DeveloperResponse)
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PageResponseDTO<T> {
 
     private List<T> content;
@@ -23,8 +29,6 @@ public class PageResponseDTO<T> {
     private boolean first;
 
     private boolean last;
-
-    public PageResponseDTO() {}
 
     public static <T> PageResponseDTO<T> of(Page<T> pageData) {
         PageResponseDTO<T> response = new PageResponseDTO<>();
