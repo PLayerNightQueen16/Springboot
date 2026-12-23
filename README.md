@@ -43,7 +43,7 @@ Backend REST API for **DevConnect** built with Spring Boot `4.1.2`, Spring Data 
 | `POST` | `/api/v1/developers` | `CreateDeveloperRequest` | `DeveloperResponse` | `201 Created`, `400 Bad Request`, `409 Conflict` |
 | `GET` | `/api/v1/developers` | — | `PageResponseDTO<DeveloperResponse>` (`page`, `size`, `sort`, `order`) | `200 OK` |
 | `GET` | `/api/v1/developers/{id}` | — | `DeveloperResponse` | `200 OK`, `404 Not Found` |
-| `GET` | `/api/v1/developers/search?skill=...` | — | `List<DeveloperResponse>` | `200 OK` |
+| `GET` | `/api/v1/developers/search?skill=...` | — | `PageResponseDTO<DeveloperResponse>` (`page`, `size`, `sort`, `order`) | `200 OK` |
 | `PUT` | `/api/v1/developers/{id}` | `ReplaceDeveloperRequest` | `DeveloperResponse` | `200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict` |
 | `PATCH` | `/api/v1/developers/{id}` | `PatchDeveloperRequest` | `DeveloperResponse` | `200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict` |
 

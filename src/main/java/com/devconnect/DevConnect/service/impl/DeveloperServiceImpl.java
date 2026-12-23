@@ -18,9 +18,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
 public class DeveloperServiceImpl implements DeveloperService {
 
     private static final int MAX_PAGE_SIZE = 100;
@@ -36,22 +40,38 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public PageResponseDTO<DeveloperResponse> getAllDevelopers(int page, int size, String sort, String order) {
-        int clampedSize = size > MAX_PAGE_SIZE ? MAX_PAGE_SIZE : (size < 1 ? DEFAULT_PAGE_SIZE : size);
-        int safePage = Math.max(page, 0);
-        String sortField = (sort == null || sort.isBlank()) ? DEFAULT_SORT_FIELD : sort.trim();
-        Sort.Direction direction = "desc".equalsIgnoreCase(order) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = buildPageable(page, size, sort, order);
+        Page<Developer> developerIdsPage = developerRepository.findAll(pageable);
 
-        Pageable pageable = PageRequest.of(safePage, clampedSize, Sort.by(direction, sortField));
-        Page<DeveloperResponse> developerPage = developerRepository.findAll(pageable)
-                .map(DeveloperResponse::fromEntity);
+        List<Long> ids = developerIdsPage.getContent().stream()
+                .map(Developer::getId)
+                .toList();
 
-        return PageResponseDTO.of(developerPage);
+        List<DeveloperResponse> content;
+        if (ids.isEmpty()) {
+            content = List.of();
+        } else {
+            Map<Long, Developer> byId = developerRepository.getDeveloperWithSkill(ids).stream()
+                    .collect(Collectors.toMap(Developer::getId, Function.identity()));
+            content = ids.stream()
+                    .map(byId::get)
+                    .filter(Objects::nonNull)
+                    .map(DeveloperResponse::fromEntity)
+                    .toList();
+        }
+
+        return new PageResponseDTO<>(
+                content,
+                developerIdsPage.getNumber(),
+                developerIdsPage.getSize(),
+                developerIdsPage.getTotalElements(),
+                developerIdsPage.isFirst(),
+                developerIdsPage.isLast()
+        );
     }
 
     @Override
-    @Transactional(readOnly = true)
     public DeveloperResponse getDeveloperById(Long id) {
         Developer developer = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer", "id", id));
@@ -59,14 +79,17 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<DeveloperResponse> getDeveloperBySkill(String skill) {
-        return developerRepository.getDeveloperBySkill(skill).stream()
-                .map(DeveloperResponse::fromEntity)
-                .toList();
+    public PageResponseDTO<DeveloperResponse> getDeveloperBySkill(
+            String skill, int page, int size, String sort, String order) {
+        Pageable pageable = buildPageable(page, size, sort, order);
+        Page<DeveloperResponse> developerPage = developerRepository.getDeveloperBySkill(skill, pageable)
+                .map(DeveloperResponse::fromEntity);
+
+        return PageResponseDTO.of(developerPage);
     }
 
     @Override
+    @Transactional
     public DeveloperResponse createDeveloper(CreateDeveloperRequest request) {
         if (developerRepository.findByEmailOrPhoneNumber(
                 request.getEmail(), request.getPhoneNumber()).isPresent()) {
@@ -89,6 +112,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
+    @Transactional
     public DeveloperResponse replaceDeveloper(Long id, ReplaceDeveloperRequest request) {
         Developer existing = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer", "id", id));
@@ -110,6 +134,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
+    @Transactional
     public DeveloperResponse updateDeveloper(Long id, PatchDeveloperRequest request) {
         Developer existing = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer", "id", id));
@@ -146,6 +171,14 @@ public class DeveloperServiceImpl implements DeveloperService {
 
         Developer saved = developerRepository.save(existing);
         return DeveloperResponse.fromEntity(saved);
+    }
+
+    private Pageable buildPageable(int page, int size, String sort, String order) {
+        int clampedSize = size > MAX_PAGE_SIZE ? MAX_PAGE_SIZE : (size < 1 ? DEFAULT_PAGE_SIZE : size);
+        int safePage = Math.max(page, 0);
+        String sortField = (sort == null || sort.isBlank()) ? DEFAULT_SORT_FIELD : sort.trim();
+        Sort.Direction direction = "desc".equalsIgnoreCase(order) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        return PageRequest.of(safePage, clampedSize, Sort.by(direction, sortField));
     }
 
     private void validateNoConflictForUpdate(Long id, String email, String phoneNumber) {

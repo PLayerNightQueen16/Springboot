@@ -11,8 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/developers")
 public class DeveloperController {
@@ -39,8 +37,14 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<DeveloperResponse>> getDevelopersBySkill(@RequestParam String skill) {
-        return ResponseEntity.ok(developerService.getDeveloperBySkill(skill));
+    public ResponseEntity<PageResponseDTO<DeveloperResponse>> getDevelopersBySkill(
+            @RequestParam String skill,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String order
+    ) {
+        return ResponseEntity.ok(developerService.getDeveloperBySkill(skill, page, size, sort, order));
     }
 
     @PostMapping

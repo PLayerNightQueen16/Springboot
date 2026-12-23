@@ -70,14 +70,20 @@
           }
         },
         {
-          "name": "Search Developers By Skill",
+          "name": "Search Developers By Skill (Paginated)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/developers/search?skill=postgresql",
+              "raw": "{{baseUrl}}/api/v1/developers/search?skill=postgresql&page=0&size=20&sort=name&order=asc",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "developers", "search"],
-              "query": [{ "key": "skill", "value": "postgresql" }]
+              "query": [
+                { "key": "skill", "value": "postgresql" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "name" },
+                { "key": "order", "value": "asc" }
+              ]
             }
           }
         },

@@ -13,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +39,13 @@ class DevConnectApplicationTests {
 	@Autowired
 	private DeveloperRepository developerRepository;
 
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
 	@Test
 	void contextLoads() {
+		String encoded = passwordEncoder.encode("secret123");
+		assertThat(passwordEncoder.matches("secret123", encoded)).isTrue();
 	}
 
 	@Test
@@ -121,6 +127,9 @@ class DevConnectApplicationTests {
 				.andExpect(jsonPath("$.status").value(400))
 				.andExpect(jsonPath("$.errors.email").exists());
 
+		// Third developer with NO skills should still appear in paginated list (LEFT JOIN FETCH)
+		long charlieId = createDeveloperViaApi("Charlie NoSkills", "charlie@devconnect.local", "+91-9876543212");
+
 		// List all (paginated PageResponseDTO)
 		mockMvc.perform(get("/api/v1/developers")
 						.param("page", "0")
@@ -128,7 +137,7 @@ class DevConnectApplicationTests {
 						.param("sort", "name")
 						.param("order", "asc"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[*].id", hasItem((int) aliceId)))
+				.andExpect(jsonPath("$.content[*].id", hasItems((int) aliceId, (int) charlieId)))
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.size").value(20))
 				.andExpect(jsonPath("$.totalElements").isNumber());
@@ -141,10 +150,11 @@ class DevConnectApplicationTests {
 		mockMvc.perform(get("/api/v1/developers/{id}", 999999L))
 				.andExpect(status().isNotFound());
 
-		// Skill search (matching & nonmatching) + paginated repository query check
+		// Skill search (paginated matching & nonmatching) + paginated repository query check
 		mockMvc.perform(get("/api/v1/developers/search").param("skill", "postgresql"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].email", hasItems("alice.test@devconnect.local", "bob.test@devconnect.local")));
+				.andExpect(jsonPath("$.content[*].email", hasItems("alice.test@devconnect.local", "bob.test@devconnect.local")))
+				.andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
 
 		Page<Developer> pagedSkillResult = developerRepository.getDeveloperBySkill("postgresql", PageRequest.of(0, 10));
 		assertThat(pagedSkillResult.getTotalElements()).isGreaterThanOrEqualTo(2);
@@ -157,7 +167,7 @@ class DevConnectApplicationTests {
 
 		mockMvc.perform(get("/api/v1/developers/search").param("skill", "COBOL"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(0)));
+				.andExpect(jsonPath("$.content", hasSize(0)));
 
 		// PUT full replacement
 		String replaceBody = """

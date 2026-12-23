@@ -27,6 +27,15 @@ public class PageResponseDTO<T> {
     public PageResponseDTO() {
     }
 
+    public PageResponseDTO(List<T> content, int page, int size, long totalElements, boolean first, boolean last) {
+        this.content = content;
+        this.page = page;
+        this.size = size;
+        this.totalElements = totalElements;
+        this.first = first;
+        this.last = last;
+    }
+
     public static <T> PageResponseDTO<T> of(Page<T> pageData) {
         PageResponseDTO<T> response = new PageResponseDTO<>();
         response.content = pageData.getContent();
