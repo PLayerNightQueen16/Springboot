@@ -37,6 +37,12 @@ Backend REST API for **DevConnect** built with Spring Boot `4.1.2`, Spring Data 
 | `GET` | `/health` | Basic liveness message (`200 OK`) |
 | `GET` | `/api/v1/status` | Service metadata JSON (`200 OK`) |
 
+### Authentication Module (`/api/v1/auth`)
+| Method | Path | Request DTO | Response DTO | Status Codes |
+|---|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | `RegisterRequestDTO` | `AuthResponseDTO` | `201 Created`, `400 Bad Request`, `409 Conflict` |
+| `POST` | `/api/v1/auth/login` | `LoginRequestDTO` | `AuthResponseDTO` | `200 OK`, `400 Bad Request`, `401 Unauthorized` |
+
 ### Developer Module (`/api/v1/developers`)
 | Method | Path | Request DTO | Response DTO | Status Codes |
 |---|---|---|---|---|

@@ -376,6 +376,78 @@ class DevConnectApplicationTests {
 				.andExpect(jsonPath("$.techStack[*].name", contains("Docker")));
 	}
 
+	@Test
+	void authRegisterAndLoginEndToEnd() throws Exception {
+		String registerBody = """
+				{
+				  "name": "Auth User",
+				  "email": "Auth.User@DevConnect.local",
+				  "password": "Password@1"
+				}
+				""";
+
+		// Register with minimal payload (name, email, password) -> 201 Created, email normalized
+		mockMvc.perform(post("/api/v1/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(registerBody))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.userId").isNumber())
+				.andExpect(jsonPath("$.email").value("auth.user@devconnect.local"))
+				.andExpect(jsonPath("$.role").value("DEVELOPER"))
+				.andExpect(jsonPath("$.message").value("Welcome to DevConnect. Registration successful"));
+
+		// Duplicate email (case-insensitive) -> 409 Conflict
+		mockMvc.perform(post("/api/v1/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(registerBody))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.status").value(409));
+
+		// Weak password validation failure -> 400 Bad Request
+		String weakBody = """
+				{
+				  "name": "Weak User",
+				  "email": "weak@devconnect.local",
+				  "password": "weak"
+				}
+				""";
+		mockMvc.perform(post("/api/v1/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(weakBody))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.errors.password").exists());
+
+		// Login success -> 200 OK
+		String loginBody = """
+				{
+				  "email": "AUTH.USER@devconnect.local",
+				  "password": "Password@1"
+				}
+				""";
+		mockMvc.perform(post("/api/v1/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(loginBody))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.userId").isNumber())
+				.andExpect(jsonPath("$.email").value("auth.user@devconnect.local"))
+				.andExpect(jsonPath("$.role").value("DEVELOPER"))
+				.andExpect(jsonPath("$.message").value("Login successful"));
+
+		// Wrong password -> 401 Unauthorized
+		String badPasswordBody = """
+				{
+				  "email": "auth.user@devconnect.local",
+				  "password": "WrongPassword@1"
+				}
+				""";
+		mockMvc.perform(post("/api/v1/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(badPasswordBody))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401));
+	}
+
 	private long createDeveloperViaApi(String name, String email, String phone) throws Exception {
 		String body = """
 				{
